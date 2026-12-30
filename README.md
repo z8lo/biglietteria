@@ -74,7 +74,7 @@ Se usi **Docker** invece di Podman, aggiungi `COMPOSE="docker compose"` a ogni c
 
 ### 2. Scarica il progetto
 ```bash
-git clone <URL-del-repository>
+git clone https://github.com/z8lo/biglietteria.git
 cd biglietteria
 ```
 
