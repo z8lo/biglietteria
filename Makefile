@@ -6,7 +6,7 @@ export DB_PASSWORD ?= biglietteria
 export DB_PORT     ?= 5432
 export DB_URL      ?= jdbc:postgresql://localhost:$(DB_PORT)/ticketing
 
-.PHONY: up down reset psql run build
+.PHONY: up down reset psql run build test
 up:      ## avvia PostgreSQL (schema + dati demo al primo avvio)
 	$(COMPOSE) up -d db
 down:    ## ferma il database (i dati restano nel volume)
@@ -19,3 +19,5 @@ build:
 	mvn -q package
 run: up  ## avvia l'app Swing contro il DB nel container
 	mvn -q compile exec:java
+test: up  ## esegue i test (servono il DB e le variabili qui sopra)
+	mvn -q verify

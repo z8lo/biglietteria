@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ticketing
+          POSTGRES_USER: biglietteria
+          POSTGRES_PASSWORD: biglietteria
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U biglietteria" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: maven }
+      - name: Inizializza il database
+        run: for f in db/*.sql; do PGPASSWORD=biglietteria psql -h localhost -U biglietteria ticketing -v ON_ERROR_STOP=1 -f "$f"; done
+      - name: Build e test
+        run: mvn -B verify
+        env:
+          DB_PASSWORD: biglietteria
