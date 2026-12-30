@@ -1,0 +1,20 @@
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    environment:
+      POSTGRES_DB: ticketing
+      POSTGRES_USER: ${DB_USER:-biglietteria}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-biglietteria}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # eseguiti in ordine alfabetico al primo avvio (volume vuoto)
+      - ./db:/docker-entrypoint-initdb.d:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d ticketing"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  pgdata:
